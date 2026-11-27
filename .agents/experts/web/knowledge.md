@@ -2,7 +2,7 @@
 
 What the custom elements expert knows. Part 1 is the platform, part 2 is how `@ui-sdk/web` is built, part 3 is the checklist a review walks. No framework version to pin: the bar is the HTML and DOM standards as Chromium, WebKit and Firefox ship them. Browser specs run on Chromium in the cloud; WebKit and Firefox are skipped for now, so say when a claim was only checked on Chromium.
 
-Last checked: 2026-11-26, against `packages/web/src/define-element.ts` and `packages/web/src/autoload.ts`.
+Last checked: 2026-11-27, against `packages/web/src/define-element.ts` and `packages/web/src/autoload.ts`.
 
 ## 1. The platform, as the standards write it
 
@@ -56,6 +56,7 @@ Last checked: 2026-11-26, against `packages/web/src/define-element.ts` and `pack
 - React 19 sets properties on custom elements when the property exists on the element, otherwise attributes, and adds listeners for `on<event>` props. Earlier React only set attributes.
 - TypeScript: `HTMLElementTagNameMap` for `document.querySelector` and `createElement`; React's `JSX.IntrinsicElements` (through `declare module "react"`), Vue's `GlobalComponents`, Svelte's `svelteHTML` need their own declarations.
 - A custom elements manifest (`custom-elements.json`) lets editors and tools list elements, attributes, properties and events.
+- Effect UI (`Html.customElement`) writes a `.prop` only when it changed, types it from `HTMLElementTagNameMap`, renders after the event dispatches, and its hydration removes attributes its view lacks, so elements are defined after `root.adopted`.
 
 ### Common mistakes to flag
 

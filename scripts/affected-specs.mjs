@@ -73,7 +73,9 @@ const engineProjects = ["webkit", "firefox"]
 /** A framework's Chromium projects, as tests/playwright.config.ts names them. */
 function chromiumProjects(framework) {
   const projects = [framework, `${framework}-data`, `${framework}-sheet`]
-  if (framework !== "web") {
+  if (framework === "web") {
+    projects.push("web-effect")
+  } else {
     projects.push(`${framework}-ssr`)
   }
   if (framework === "react") {

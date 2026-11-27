@@ -1,0 +1,148 @@
+---
+title: Effect UI
+description: Use the custom elements in an Effect UI app, with its Model holding their state.
+---
+
+[Effect UI](https://ui.effect.website) renders HTML with a chained builder, `h`, and keeps each component's state in a Model that only `update` changes. The custom elements fit inside its views as they are: Effect UI owns the state, and the elements handle the keyboard, focus and ARIA.
+
+## Install the Packages
+
+Install the custom elements next to Effect UI. Effect UI isn't on npm yet, so follow [its install steps](https://github.com/Effect-TS/ui#snapshots) for `effect` and `@effect/ui`, then add ours:
+
+```bash
+npm install @ui-sdk/web @ui-sdk/core
+```
+
+Import each component's entry in your browser entry, as [Installation](./installation) shows.
+
+## Bind the Elements
+
+Effect UI renders a custom element through `Html.customElement`. Bind each tag you use once, at module level. A tag that fires a change event lists it with a Schema for its `detail`:
+
+```ts title="tabs.ts"
+import { Html } from "@effect/ui/html"
+import { Schema } from "effect"
+
+export const Tabs = Html.customElement({
+  tag: "ui-tabs",
+  events: {
+    valuechange: Schema.Struct({ value: Schema.NullOr(Schema.String) }),
+  },
+})
+export const TabsList = Html.customElement({ tag: "ui-tabs-list" })
+export const TabsTab = Html.customElement({ tag: "ui-tabs-tab" })
+export const TabsPanel = Html.customElement({ tag: "ui-tabs-panel" })
+```
+
+The Schema reads only the fields you list, here `value`. `reason` and `source` are there too when you need them. Properties like `value` and `open` are typed from the element, so they need no Schema.
+
+## Let the Model Hold the Value
+
+Write the Model's value to the element's `value` property, and handle `valuechange` with `preventDefault: true`:
+
+```ts title="settings.ts"
+import { UiSchema } from "@effect/ui"
+import { Html } from "@effect/ui/html"
+import { Schema } from "effect"
+import { Tabs, TabsList, TabsPanel, TabsTab } from "./tabs"
+
+const SettingsMessage = UiSchema.TaggedEnum({
+  PickedTab: { value: Schema.NullOr(Schema.String) },
+})
+
+export const Settings = Html.component({
+  name: "Settings",
+  model: Schema.Struct({ tab: Schema.NullOr(Schema.String) }),
+  message: SettingsMessage,
+}).make({
+  init: () => ({ tab: "account" }),
+  update: {
+    PickedTab: ($, { value }) => $.evolve({ tab: () => value }),
+  },
+  view: (h, model) =>
+    Tabs(h)
+      .prop("value", model.tab)
+      .on("valuechange", ({ value }) => SettingsMessage.PickedTab({ value }), {
+        preventDefault: true,
+      })
+      .children(
+        TabsList(h)
+          .attr("aria-label", "Settings")
+          .children(
+            TabsTab(h).attr("value", "account").children(h.button("Account")),
+            TabsTab(h).attr("value", "password").children(h.button("Password"))
+          ),
+        TabsPanel(h).attr("value", "account").children("Your account."),
+        TabsPanel(h).attr("value", "password").children("Your password.")
+      ),
+})
+```
+
+Press **Password**. The element asks for the change and Effect UI cancels its event, so nothing moves yet. `update` stores the new tab, and the render after the event writes it back to `value`, which selects it. To refuse a change, return the Model as it was: the element stays where it is.
+
+This works for every value a person picks, like `value`, `checked` and `pressed`.
+
+## Record When a Popup Opens
+
+Opening a popup does more than set `open`. It also moves focus where the person asked, like the last item of a menu opened with ArrowUp. A write to `open` can't carry that, so let the element open itself and record what happened. With a `Menu` binding like the ones above and a `ToggledMenu` message, handle `openchange` without `preventDefault`:
+
+```ts
+Menu(h)
+  .prop("open", model.open)
+  .on("openchange", ({ value }) => FileMessage.ToggledMenu({ open: value }))
+```
+
+Writing back the value the element already has, or is changing to, does nothing, so the render after the change is free. To open the menu from your own code, set `open` in the Model, and it opens with focus on its first item. To keep a popup open, use its options, like `close-on-outside-press="false"`.
+
+## Set Options as Attributes
+
+Write options with `attr` or `attrs`, as you would in HTML. Effect UI's server renders attributes but not properties, so options set this way are in the first HTML. A boolean option is present as `""` and left out as `undefined`:
+
+```ts
+Menu(h).attrs({
+  modal: "false",
+  "default-open": startOpen ? "" : undefined,
+})
+```
+
+## Call a Controller
+
+For what a property can't say, like where a menu puts focus as it opens, give the element a ref and call its [controller](./controllers) from a Command:
+
+```ts
+import { Command, Component, Renderer } from "@effect/ui"
+import { Html } from "@effect/ui/html"
+import { Effect, Option } from "effect"
+
+const FileMenu = Html.ref("FileMenu", "ui-menu")
+
+const OpenFileMenu = Command.make("OpenFileMenu", {}, () =>
+  Effect.gen(function* () {
+    const refs = yield* Renderer.Refs
+    const menu = yield* refs.lookup(FileMenu)
+    Option.map(menu, (element) => element.api.open({ focus: "first" }))
+    return Component.noop
+  })
+)
+```
+
+Attach it with `Menu(h).ref(FileMenu)`, and run it from `update` with `$.run(OpenFileMenu.make())`.
+
+## Render on the Server
+
+`HtmlServer.renderToHtml` sends the tags and their attributes. In the browser, Effect UI adopts that HTML, and it removes attributes its view doesn't have. Define the elements after it has adopted the page, so it keeps the attributes they add:
+
+```ts title="main.ts"
+import { HtmlHydrate } from "@effect/ui/html"
+import { Effect } from "effect"
+import { Settings } from "./settings"
+
+Effect.gen(function* () {
+  const app = yield* HtmlHydrate.hydrateEffect(Settings, {}, root, state)
+  yield* app.adopted
+  yield* Effect.promise(() => import("@ui-sdk/web/tabs"))
+  return yield* Effect.never
+}).pipe(Effect.scoped, Effect.runFork)
+```
+
+`root` is the element that holds the server's HTML, and `state` is what `renderToHtml` returned with it. Until the elements are defined, the page works as [Server Rendering](./server-rendering) describes.

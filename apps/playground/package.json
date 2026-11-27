@@ -9,6 +9,7 @@
     "typecheck": "vue-tsc --noEmit && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings && node ../../scripts/tsgo.mjs --noEmit -p tsconfig.solid.json"
   },
   "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236",
     "@guidepup/virtual-screen-reader": "^0.33.0",
     "@ui-sdk/core": "workspace:*",
     "@ui-sdk/react": "workspace:*",
@@ -16,6 +17,7 @@
     "@ui-sdk/vue": "workspace:*",
     "@ui-sdk/web": "workspace:*",
     "@vue/server-renderer": "^3.5.43",
+    "effect": "4.1.6",
     "react": "catalog:",
     "react-dom": "catalog:",
     "svelte": "catalog:",

@@ -177,6 +177,9 @@ importers:
 
   apps/playground:
     dependencies:
+      '@effect/ui':
+        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236(effect@4.1.6)
       '@guidepup/virtual-screen-reader':
         specifier: ^0.33.0
         version: 0.33.0
@@ -204,6 +207,9 @@ importers:
       '@vue/server-renderer':
         specifier: ^3.5.43
         version: 3.5.43
+      effect:
+        specifier: 4.1.6
+        version: 4.1.6
       react:
         specifier: 'catalog:'
         version: 19.2.3
@@ -938,6 +944,12 @@ packages:
 
   '@dxup/unimport@0.1.2':
     resolution: {integrity: sha512-/B8YJGPzaYq1NbsQmwgP8EZqg40NpTw4ZB3suuI0TplbxKHeK94jeaawLmVhCv+YwUnOpiWEz9U6SeThku/8JQ==}
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236':
+    resolution: {integrity: sha512-qVJYpHAdHSjRhEb5WxySHbfzlbMrX4hJR8AJrZToVsJ0PK0GrZoPkluShfbwjc05grFYB/pRdWzUQ7vlx2CYPQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.4
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -3627,6 +3639,9 @@ packages:
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
+
+  effect@4.1.6:
+    resolution: {integrity: sha512-P3CxMsdcSCle/7/FnPILd9GJkNqGtduKam2LX9Xsb8LoOjmeQ9Kmsuh16JwtIthaxLyiTCOzUUt+PZsXIohl+A==}
 
   electron-to-chromium@1.5.449:
     resolution: {integrity: sha512-dKeYk/3SFQz+nXi5whp3OuJzeWABEG4zCtkWJ9+Vby1E1iFM2y0gElRtQvNXRPJTsj8WAF4HMP7hvP790QtJ9g==}
@@ -7206,6 +7221,10 @@ snapshots:
 
   '@dxup/unimport@0.1.2': {}
 
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@c2b9236(effect@4.1.6)':
+    dependencies:
+      effect: 4.1.6
+
   '@emnapi/core@1.11.3':
     dependencies:
       '@emnapi/wasi-threads': 1.2.3
@@ -10310,6 +10329,8 @@ snapshots:
   eastasianwidth@0.2.0: {}
 
   ee-first@1.1.1: {}
+
+  effect@4.1.6: {}
 
   electron-to-chromium@1.5.449: {}
 
