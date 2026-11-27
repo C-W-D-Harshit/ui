@@ -72,3 +72,38 @@ test('modal="trap-focus" on a menu reads as a bare modal, which menus take', asy
     await page.evaluate(() => document.documentElement.style.overflow)
   ).toBe("hidden")
 })
+
+for (const how of ["property", "attribute"] as const) {
+  for (const when of ["during", "after"] as const) {
+    test(`a page that writes open back as an ${how} ${when} openchange keeps focus where the keys asked`, async ({
+      page,
+      open,
+    }) => {
+      await open("menu")
+      await page.evaluate(
+        ({ how, when }) => {
+          const menu = document.querySelector<HTMLElement & { open: boolean }>(
+            "ui-menu"
+          )!
+          menu.addEventListener("openchange", (event) => {
+            const { value } = (event as CustomEvent<{ value: boolean }>).detail
+            const write = () =>
+              how === "property"
+                ? (menu.open = value)
+                : menu.toggleAttribute("open", value)
+            if (when === "during") {
+              write()
+            } else {
+              queueMicrotask(write)
+            }
+          })
+        },
+        { how, when }
+      )
+      await page.getByRole("button", { name: "File" }).focus()
+      await page.keyboard.press("ArrowUp")
+      await expect(menuNamed(page, "File")).toBeVisible()
+      await expect(page.getByRole("menuitem", { name: "Delete" })).toBeFocused()
+    })
+  }
+}

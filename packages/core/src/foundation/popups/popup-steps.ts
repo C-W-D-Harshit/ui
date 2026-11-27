@@ -117,6 +117,19 @@ function createOpenSteps<
     | undefined
   let requested: PopupClose<Reason, Result> | undefined
   let openAnchor: Anchor | undefined
+  let changingTo: boolean | undefined
+  function changeOpen(
+    open: boolean,
+    details: Parameters<typeof config.change>[1]
+  ) {
+    const outer = changingTo
+    changingTo = open
+    try {
+      return config.change(open, details)
+    } finally {
+      changingTo = outer
+    }
+  }
 
   popup.observe((open) => {
     const closed = open
@@ -182,7 +195,7 @@ function createOpenSteps<
         }
       )
       popup.opening(by, event)
-      opened = config.change(true, { reason, event })
+      opened = changeOpen(true, { reason, event })
       if (!opened) {
         restorePayload?.()
       }
@@ -226,7 +239,7 @@ function createOpenSteps<
     const close = () => {
       requested = { reason, source: changeSource(reason, event), returnValue }
       popup.returnFocus(request.focus ?? config.returnFocus ?? true)
-      const changed = config.change(false, {
+      const changed = changeOpen(false, {
         reason,
         event,
         ...(returnValue !== undefined && { returnValue }),
@@ -278,10 +291,14 @@ function createOpenSteps<
     // The controller's methods. Components add `focus` and `getPayload` themselves, so lists don't expose a payload.
     api: {
       isOpen: () => store.get().open,
-      setOpen: (
-        open: boolean,
-        { reason, event }: ChangeOptions<Reason> = {}
-      ) => (open ? showFor(reason, event) : hide({ reason, event })),
+      setOpen: (open: boolean, { reason, event }: ChangeOptions<Reason> = {}) =>
+        // Asking for the state it has, or is changing to, like a page that
+        // renders `open` back, would reopen it and lose where focus was going.
+        open === (changingTo ?? store.get().open)
+          ? false
+          : open
+            ? showFor(reason, event)
+            : hide({ reason, event }),
       // An app's event is no trigger's, so the reason stays "imperative" unless it names one.
       open: (
         options: PopupOpenOptions<unknown, PayloadReason> & Partial<Extra> = {}
