@@ -1,5 +1,13 @@
 # @ui-sdk/web
 
+## 0.1.0-beta.19
+
+### Patch Changes
+
+- 3c9f2ae: An image cropper starts its first image's crop at `defaultCrop` even when the default arrives after the cropper is made, like the web property set on a `<ui-image-cropper>` already in the page. `defaultCrop` is now on the element's type.
+- 3cc1b67: A drag preview's copy of web components stays as it was made: the elements cloned into it no longer connect and start their own instance, so a checked box in the copy stays checked and its parts keep their ids and slots.
+- Updated @ui-sdk/core to 0.1.0-beta.19
+
 ## 0.1.0-beta.18
 
 ### Patch Changes

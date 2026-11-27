@@ -1,5 +1,12 @@
 # @ui-sdk/vue
 
+## 0.1.0-beta.19
+
+### Patch Changes
+
+- f49311f: Each `ColorPickerInput` in a color picker is its own part, so every one shows the picker's value and takes a typed color, like a field beside the trigger and another in a popover.
+- Updated @ui-sdk/core to 0.1.0-beta.19
+
 ## 0.1.0-beta.18
 
 ### Patch Changes

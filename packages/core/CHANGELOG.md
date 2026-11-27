@@ -1,5 +1,19 @@
 # @ui-sdk/core
 
+## 0.1.0-beta.19
+
+### Patch Changes
+
+- 3bf9eef: A component an agent reads while it's hidden, like one in a closed tab panel, keeps the name it had when one of its parts named it. Replaced while hidden, the fresh one takes back its ref and leaves no nameless copy off the page.
+- 357fa1c: An agent's snapshot names a list's items on the page by the labels its data gives, like an `items` function's, so a label copied from the snapshot is one `act` takes.
+- db8f09f: A popup whose first focusable element is in a roving group, like a color picker's presets, focuses the item that holds the group's tab stop: the selected preset, or the first when none is selected. It used to take the first item while a framework was still rendering the stop's new place.
+- 13a20b7: A Date Input or Time Input that a user changes, by typing, stepping or pasting, fires native `input` and `change` events on its form, like Select and Number Input do. A form reset fires none.
+- 3c9f2ae: An image cropper starts its first image's crop at `defaultCrop` even when the default arrives after the cropper is made, like the web property set on a `<ui-image-cropper>` already in the page. `defaultCrop` is now on the element's type.
+- cc6d49e: A press on a native `<label>` for a control that takes no focus itself, like a web color picker, focuses into it the way a field's own label does: its input, or its area's thumb.
+- bceabfe: A Number Input that starts empty reports `null` when it's cleared after a step, instead of keeping the stepped value while the field shows nothing.
+- 4d5171e: `createStickToBottom` keeps following when a field or a widget inside the scroller uses an arrow, Home or Page Up key, like the caret moving up in an input. A key that scrolls the scroller still lets go.
+- ce26b93: `createStickToBottom`'s `prepend()` keeps the view in place when it's called right after older rows went in above, instead of jumping it by their height. Rows added above keep their place without it, and the docs no longer ask for it.
+
 ## 0.1.0-beta.18
 
 ### Patch Changes

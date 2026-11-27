@@ -1,5 +1,13 @@
 # @ui-sdk/solid
 
+## 0.1.0-beta.19
+
+### Patch Changes
+
+- f49311f: Each `ColorPickerInput` in a color picker is its own part, so every one shows the picker's value and takes a typed color, like a field beside the trigger and another in a popover.
+- 025d6d7: A Solid part whose key moves to another element in the same update, like a Calendar week row that the next month shows too, keeps each element on its own part, so no "two parts share the key" warning shows.
+- Updated @ui-sdk/core to 0.1.0-beta.19
+
 ## 0.1.0-beta.18
 
 ### Patch Changes
